@@ -92,7 +92,9 @@ const HeroCarousel = ({ settings = {} }) => {
                 <img src={slide.img} alt={slide.eyebrow || slide.tag || "slide"} />
                 <div className="hero-overlay">
                   <div className="hero-content">
-                    <p className="hero-tag">{slide.eyebrow || slide.tag}</p>
+                    {(slide.eyebrow||slide.tag) && (
+                      <p className="hero-tag">{slide.eyebrow || slide.tag}</p>
+                    )}
                     <h1 className="hero-title">
                       {slide.title} {slide.titleEm && <><br /><em>{slide.titleEm}</em></>}
                     </h1>

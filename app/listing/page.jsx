@@ -238,10 +238,11 @@ function ProductListingInner() {
   const [dMax, setDMax] = useState("");
 
   const initialFilters = searchParamsToFilters(searchParams);
-  const initialPage = Number(searchParams.get("page")) || 1;
+  // const initialPage = Number(searchParams.get("page")) || 1;
+  
 
-  const { products, total, pages, page, loading, filters, setPage, setFilters, updateFilter } =
-    useProducts({ ...initialFilters, page: initialPage });
+const { products, total, pages, page, loading, error, reload, filters, setPage, setFilters, updateFilter } =
+  useProducts({ ...initialFilters, page: 1 });
   const { toasts, showToast } = useToast();
 
   const isFirstRender = useRef(true);
@@ -249,17 +250,47 @@ function ProductListingInner() {
 
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return; }
-    const params = buildSearchParams(filters, page);
+    const params = buildSearchParams(filters, 1);
     const query = params.toString();
     isUpdatingUrl.current = true;
     router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
-  }, [filters, page]); // eslint-disable-line
+  }, [filters]); // eslint-disable-line
 
   useEffect(() => {
     if (isUpdatingUrl.current) { isUpdatingUrl.current = false; return; }
     setFilters(searchParamsToFilters(searchParams));
-    setPage(Number(searchParams.get("page")) || 1);
+    setPage(1);
   }, [searchParams]); // eslint-disable-line
+
+
+
+  const [items, setItems] = useState([]);
+const loadingMoreRef = useRef(false);
+const sentinelRef = useRef(null);
+
+// naye products purane ke neeche jodo
+useEffect(() => {
+  setItems((prev) => {
+    if (page <= 1) return products;
+    const seen = new Set(prev.map((p) => p._id));
+    return [...prev, ...products.filter((p) => !seen.has(p._id))];
+  });
+  loadingMoreRef.current = false;
+}, [products]); // eslint-disable-line
+
+// neeche pahunchne par agla page mangao
+useEffect(() => {
+  const el = sentinelRef.current;
+  if (!el || loading || error || page >= pages) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !loadingMoreRef.current) {
+      loadingMoreRef.current = true;
+      setPage(page + 1);
+    }
+  }, { rootMargin: "400px" });
+  observer.observe(el);
+  return () => observer.disconnect();
+}, [loading, error, page, pages, items.length]); // eslint-disable-line
 
   const activeCategory = filters.category || "";
   const activePlating  = filters.plating  || "";
@@ -405,18 +436,18 @@ function ProductListingInner() {
 
         {/* ══ PRODUCTS ══ */}
         <div className="pl-container">
-          {loading ? (
+          {loading && page <= 1   ? (
             <div className="pl-loader">
               <Loader2 size={28} style={{ animation: "spin 1s linear infinite" }} />
             </div>
-          ) : products.length === 0 ? (
+          ) : items.length === 0 && products.length  === 0 ? (
             <div className="pl-empty">
               <p className="pl-empty-title">No products found</p>
               <p className="pl-empty-sub">Try adjusting your filters.</p>
             </div>
           ) : (
             <div className="pl-grid">
-              {products.map((item) => (
+              {items.map((item) => (
                 <ProductCard
                   key={item._id}
                   showToast={showToast}
@@ -438,20 +469,13 @@ function ProductListingInner() {
             </div>
           )}
 
-          {pages > 1 && (
-            <div className="pl-pagination">
-              <button className="pl-page-btn" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>‹</button>
-              {Array.from({ length: pages }, (_, i) => i + 1)
-                .filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1)
-                .map((p, i, arr) => (
-                  <span key={p} style={{ display: "contents" }}>
-                    {i > 0 && arr[i - 1] !== p - 1 && <span style={{ color: "#B0A090", fontSize: 13 }}>…</span>}
-                    <button className={`pl-page-btn${p === page ? " active" : ""}`} onClick={() => setPage(p)}>{p}</button>
-                  </span>
-                ))}
-              <button className="pl-page-btn" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>›</button>
-            </div>
-          )}
+       <div ref={sentinelRef} style={{ height: 1 }} />
+{loading && page > 1 && <p style={{ textAlign: "center", padding: 24 }}>Loading...</p>}
+{error && !loading && (
+  <p style={{ textAlign: "center", padding: 24 }}>
+    <button className="ls-cat-pill" onClick={reload}>Dobara try karein</button>
+  </p>
+)}
         </div>
       </div>
 

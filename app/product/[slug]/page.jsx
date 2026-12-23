@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import ProductImages from "../../../components/product/ProductImages";
 import ProductInfo from "../../../components/product/ProductInfo";
 import ProductDetails from "../../../components/product/ProductDetails";
+import RelatedProducts from "../../../components/product/RelatedProducts";
 import api from "@/lib/api";
 
 const pageStyles = `
@@ -58,6 +59,7 @@ const ProductPage = async ({ params }) => {
         </div>
 
         <ProductDetails product={product} />
+        <RelatedProducts key={product._id} category={product.category} currentId={product._id} />
       </div>
     </>
   );

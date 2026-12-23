@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { productApi, cartApi } from "../lib/api";
 import { useAuth } from "@/context/AuthContext";
 
@@ -8,29 +8,70 @@ import { useAuth } from "@/context/AuthContext";
    Now accepts initialFilters from URL params (passed from page component)
    Usage: const { products, loading, total, page, setPage, setFilters } = useProducts(initialFilters)
 ───────────────────────────────────────── */
+// export function useProducts(initialFilters = {}) {
+//   const [products, setProducts] = useState([]);
+//   const [total,    setTotal]    = useState(0);
+//   const [pages,    setPages]    = useState(1);
+//   const [page,     setPage]     = useState(Number(initialFilters.page) || 1);
+//   const [loading,  setLoading]  = useState(true);
+//   const [filters,  setFilters]  = useState(() => {
+//     // Strip 'page' from filters — page is managed separately
+//     const { page: _p, ...rest } = initialFilters;
+//     return rest;
+//   });
+
+//   const load = useCallback(async () => {
+//     setLoading(true);
+//     try {
+//       const res = await productApi.getAll({ ...filters, page, limit: 20 });
+//       setProducts(res.products || []);
+//       setTotal(res.total || 0);
+//       setPages(res.pages || 1);
+//     } catch (e) {
+//       console.error("useProducts:", e.message);
+//     } finally {
+//       setLoading(false);
+//     }
+//   }, [filters, page]);
+
+//   useEffect(() => { load(); }, [load]);
+
+//   const updateFilter = (key, value) => {
+//     setPage(1);
+//     setFilters(prev => ({ ...prev, [key]: value }));
+//   };
+
+//   return { products, total, pages, page, loading, filters, setPage, setFilters, updateFilter, reload: load };
+// }
 export function useProducts(initialFilters = {}) {
   const [products, setProducts] = useState([]);
   const [total,    setTotal]    = useState(0);
   const [pages,    setPages]    = useState(1);
   const [page,     setPage]     = useState(Number(initialFilters.page) || 1);
   const [loading,  setLoading]  = useState(true);
+  const [error,    setError]    = useState(false);
   const [filters,  setFilters]  = useState(() => {
-    // Strip 'page' from filters — page is managed separately
     const { page: _p, ...rest } = initialFilters;
     return rest;
   });
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
+    setError(false);
     try {
       const res = await productApi.getAll({ ...filters, page, limit: 20 });
+      if (id !== requestId.current) return; // purana response ignore
       setProducts(res.products || []);
       setTotal(res.total || 0);
       setPages(res.pages || 1);
     } catch (e) {
+      if (id !== requestId.current) return;
+      setError(true);
       console.error("useProducts:", e.message);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [filters, page]);
 
@@ -41,7 +82,7 @@ export function useProducts(initialFilters = {}) {
     setFilters(prev => ({ ...prev, [key]: value }));
   };
 
-  return { products, total, pages, page, loading, filters, setPage, setFilters, updateFilter, reload: load };
+  return { products, total, pages, page, loading, error, filters, setPage, setFilters, updateFilter, reload: load };
 }
 
 /* ─────────────────────────────────────────
