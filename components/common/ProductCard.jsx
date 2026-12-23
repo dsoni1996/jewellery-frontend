@@ -149,9 +149,9 @@ const ProductCard = ({ product, showToast  }) => {
           {title && (
             <>
               <p className="pc-title">{title}</p>
-              <p className="pc-meta">
+              {/* <p className="pc-meta">
                 22 KT Gold &nbsp;·&nbsp; <span className="pc-gold-dot" />
-              </p>
+              </p> */}
               <div className="pc-footer">
                 <span className="pc-price">
                   {price ? `₹ ${Number(price).toLocaleString("en-IN")}` : "₹ —"}

@@ -1,82 +1,133 @@
 import Link from "next/link";
 
-const DEFAULT_ARRIVALS = [
-  { id: 1, title: "Silver Idols",  sub: "Festive Edition",   price: "₹ 12,500 onwards", img: "https://picsum.photos/600/420?random=81" },
-  { id: 2, title: "Floral Bloom",  sub: "Summer Collection", price: "₹ 28,000 onwards", img: "https://picsum.photos/600/420?random=82" },
-  { id: 3, title: "Heritage Craft",sub: "Artisan Series",    price: "₹ 45,000 onwards", img: "https://picsum.photos/600/420?random=83" },
-];
-
-const fmtPrice = p => p?.current ? "₹ " + Number(p.current).toLocaleString("en-IN") : null;
+const fmt = (n) =>
+  n || n === 0 ? "₹ " + Number(n).toLocaleString("en-IN") : "";
 
 const NewArrival = ({ settings = {}, products = [] }) => {
-  const ctaText  = settings.ctaText  || "Explore New Arrivals";
-  const ctaLink  = settings.ctaLink  || "/listing";
+  const title = settings.title || "New";
+  const subtitle =
+    settings.subtitle || "Fresh designs, just added to the collection.";
+  const ctaText = settings.ctaText || "View All";
+  const ctaLink = settings.ctaLink || "/listing";
 
-  const arrivals = products.length > 0
-    ? products.map((p, i) => ({
-        id:    p._id || i,
-        title: p.name,
-        sub:   p.metal?.purity ? `${p.metal.purity} ${p.metal.type || "Gold"}` : "New",
-        price: fmtPrice(p.price) || "",
-        img:   p.thumbnail,
-        slug:  p.slug,
-      }))
-    : DEFAULT_ARRIVALS;
+  /* Products nahi hain to section hi mat dikhao (fake data se behtar) */
+  if (!products.length) return null;
+  const items = products.slice(0, 8);
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap');
-        .na-section { background: #2C1A0E; padding: 0 0 0; overflow: hidden; }
-        .na-hero { position: relative; padding: 80px 60px; display: flex; align-items: center; gap: 60px; }
-        .na-hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23D4AF6A' fill-opacity='0.04'%3E%3Cpath d='M40 0L80 40L40 80L0 40Z'/%3E%3C/g%3E%3C/svg%3E"); }
-        .na-hero-text { position: relative; z-index: 1; max-width: 480px; }
-        .na-hero-tag { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #D4AF6A; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-        .na-hero-tag::before { content: ''; display: block; width: 28px; height: 1px; background: #D4AF6A; }
-        .na-hero-title { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 300; color: #FFFDF9; line-height: 1.1; margin-bottom: 16px; }
-        .na-hero-title em { font-style: italic; color: #D4AF6A; }
-        .na-hero-desc { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 300; color: #9E8875; line-height: 1.7; margin-bottom: 32px; }
-        .na-hero-cta { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #D4AF6A; color: #D4AF6A; padding: 13px 28px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; transition: all 0.3s; }
-        .na-hero-cta:hover { background: #D4AF6A; color: #2C1A0E; }
-        .na-gold-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,106,0.4) 50%, transparent); }
-        .na-cards-wrap { padding: 0 40px 56px; }
-        .na-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
-        .na-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,106,0.2); border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color 0.3s, transform 0.3s; text-decoration: none; display: block; }
-        .na-card:hover { border-color: #D4AF6A; transform: translateY(-4px); }
-        .na-card img { width: 100%; height: 200px; object-fit: cover; display: block; filter: brightness(0.88); transition: filter 0.3s; background: #1A0D05; }
-        .na-card:hover img { filter: brightness(1); }
-        .na-card-body { padding: 16px 18px 18px; }
-        .na-card-sub { font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF6A; margin-bottom: 5px; }
-        .na-card-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: #FFFDF9; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .na-card-price { font-family: 'Jost', sans-serif; font-size: 12px; color: #9E8875; }
-        .na-cards-tag { font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF6A; display: flex; align-items: center; gap: 10px; padding-top: 32px; }
-        .na-cards-tag::before { content: ''; display: block; width: 20px; height: 1px; background: #D4AF6A; }
-        @media (max-width: 900px) { .na-hero { flex-direction: column; padding: 50px 24px; } .na-cards { grid-template-columns: 1fr 1fr; } .na-cards-wrap { padding: 0 16px 40px; } }
-        @media (max-width: 560px) { .na-cards { grid-template-columns: 1fr; } .na-hero-title { font-size: 38px; } }
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap');
+        .na{background:#FFFDF9;padding:72px 0;}
+        .na-in{max-width:1320px;margin:0 auto;padding:0 40px;}
+       .na-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:36px;}
+.na-tag{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#B8862A;margin:0 0 10px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.na-tag::before,.na-tag::after{content:'';width:26px;height:1px;background:#B8862A;}
+.na-sub{font-family:'Jost',sans-serif;font-size:42px;font-weight:400;color:#2C1A0E;margin:10px auto 0;max-width:460px;}
+.na-more{text-align:center;margin-top:40px;}
+.na-all{display:inline-block;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#2C1A0E;text-decoration:none;border:1px solid #2C1A0E;padding:13px 32px;transition:all .25s;}
+.na-all:hover{background:#2C1A0E;color:#D4AF6A;}
+        .na-title em{font-style:italic;color:#B8862A;font-size: 22px,font-family: 'Cormorant Garamond'}
+        
+        .na-all{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#2C1A0E;text-decoration:none;border-bottom:1px solid #2C1A0E;padding-bottom:3px;white-space:nowrap;transition:color .2s,border-color .2s;}
+        .na-all:hover{color:#B8862A;border-color:#B8862A;}
+
+        /* mobile: swipe row */
+        .na-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc(50% - 8px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none;}
+        .na-track::-webkit-scrollbar{display:none;}
+        .na-card{scroll-snap-align:start;text-decoration:none;display:block;color:inherit;}
+        .na-img{position:relative;aspect-ratio:1/1;background:#F5F0E8;border-radius:6px;overflow:hidden;}
+        .na-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease,opacity .35s ease;}
+        .na-img img.na-alt{opacity:0;}
+        .na-card:hover .na-img img.na-main{transform:scale(1.05);}
+        .na-card:hover .na-img img.na-alt{opacity:1;}
+        .na-noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#D4AF6A;}
+        .na-pill{position:absolute;top:10px;font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:20px;z-index:2;}
+        .na-pill.new{left:10px;background:#2C1A0E;color:#D4AF6A;}
+        .na-pill.off{right:10px;background:#E8F3EA;color:#2E7D32;}
+        .na-sold{position:absolute;inset:0;background:rgba(255,253,249,.65);display:flex;align-items:center;justify-content:center;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#2C1A0E;z-index:1;}
+        .na-body{padding:12px 2px 0;}
+        .na-cat{font-family:'Jost',sans-serif;font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:#B8862A;margin:0 0 4px;}
+        .na-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:500;color:#2C1A0E;line-height:1.25;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;}
+        .na-price{font-family:'Jost',sans-serif;font-size:15px;font-weight:500;color:#2C1A0E;}
+        .na-mrp{font-size:12px;font-weight:300;color:#9E8875;text-decoration:line-through;margin-left:8px;}
+        .na-low{font-family:'Jost',sans-serif;font-size:11px;color:#C77700;margin:4px 0 0;}
+
+        @media(min-width:700px){.na-track{grid-auto-columns:calc(33.333% - 11px);}}
+        @media(min-width:1000px){
+          .na-track{grid-template-columns:repeat(4,1fr);grid-auto-flow:row;grid-auto-columns:unset;overflow:visible;gap:28px 20px;}
+        }
+        @media(max-width:700px){
+          .na{padding:44px 0;}
+          .na-in{padding:0 16px;}
+          .na-title{font-size:32px;}
+          .na-name{font-size:17px;}
+        }
       `}</style>
-      <section className="na-section">
-        <div className="na-hero">
-          <div className="na-hero-text">
-            <p className="na-hero-tag">Monday — Friday</p>
-            <h2 className="na-hero-title">New <em>Arrivals</em><br />Dropping Daily</h2>
-            <p className="na-hero-desc">Explore the latest launches — fresh designs crafted by our master artisans, delivered straight from our ateliers to you.</p>
-            <Link href={ctaLink} className="na-hero-cta">{ctaText} →</Link>
+
+      <section className="na">
+        <div className="na-in">
+          <div className="na-head">
+            {/* <p className="na-tag">Just Landed</p> */}
+            <h2 className="na-title">
+             <em> {title} Arrivals</em>
+            </h2>
+            <p className="na-sub">{subtitle}</p>
           </div>
-        </div>
-        <div className="na-gold-line" />
-        <div className="na-cards-wrap">
-          <p className="na-cards-tag">Latest Drops</p>
-          <div className="na-cards">
-            {arrivals.map(item => (
-              <Link href={item.slug ? `/product?slug=${item.slug}` : "/listing"} key={item.id} className="na-card">
-                <img src={item.img} alt={item.title} />
-                <div className="na-card-body">
-                  <p className="na-card-sub">{item.sub}</p>
-                  <p className="na-card-title">{item.title}</p>
-                  <p className="na-card-price">{item.price}</p>
-                </div>
-              </Link>
-            ))}
+
+          <div className="na-track">
+            {items.map((p) => {
+              const qty = p.inventory?.quantity ?? 0;
+              const soldOut = p.inventory?.inStock === false || qty <= 0;
+              const low =
+                !soldOut && qty <= (p.inventory?.lowStockThreshold ?? 0);
+              const off = p.price?.discountPercent;
+              const hasMrp =
+                p.price?.original && p.price.original > p.price.current;
+              const second = p.images?.find((u) => u && u !== p.thumbnail);
+
+              return (
+                <Link
+                  key={p._id}
+                  href={`/product/${p.slug}`}
+                  className="na-card"
+                >
+                  <div className="na-img">
+                    {p.thumbnail ? (
+                      <img
+                        className="na-main"
+                        src={p.thumbnail}
+                        alt={p.name}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="na-noimg">◇</span>
+                    )}
+                    {p.thumbnail && second && (
+                      <img
+                        className="na-alt"
+                        src={second}
+                        alt=""
+                        loading="lazy"
+                      />
+                    )}
+                    <span className="na-pill new">New</span>
+         
+                  </div>
+                  <div className="na-body">
+                    <p className="na-cat">{p.category}</p>
+                    <h3 className="na-name">{p.name}</h3>
+                    <div className="na-price">
+                      {fmt(p.price?.current)}
+                      {hasMrp && (
+                        <span className="na-mrp">{fmt(p.price.original)}</span>
+                      )}
+                    </div>
+                    {low && <p className="na-low">Only {qty} left</p>}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>

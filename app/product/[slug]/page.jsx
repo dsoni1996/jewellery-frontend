@@ -1,15 +1,8 @@
+import { notFound } from "next/navigation";
 import ProductImages from "../../../components/product/ProductImages";
 import ProductInfo from "../../../components/product/ProductInfo";
 import ProductDetails from "../../../components/product/ProductDetails";
 import api from "@/lib/api";
-
-// Square jewellery images work best for the magnifier
-const images = [
-  "https://picsum.photos/800/800?random=10",
-  "https://picsum.photos/800/800?random=20",
-  "https://picsum.photos/800/800?random=30",
-  "https://picsum.photos/800/800?random=40",
-];
 
 const pageStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap');
@@ -21,16 +14,16 @@ const pageStyles = `
     font-size: 11px; letter-spacing: 1px; color: #9E8875;
   }
   .pp-breadcrumb span { color: #B8862A; }
-  .pp-top {
-    max-width: 1400px; margin: 0 auto;
-    padding: 24px 40px 40px;
-    display: grid;
-    grid-template-columns: 1fr 480px;
-    gap: 48px;
-    align-items: start;
-    background: #fff;
-    margin-top: 12px;
-  }
+ .pp-top {
+  max-width: 1200px;
+  margin: 12px auto 0;
+  padding: 24px 30px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 35px;
+  align-items: start;
+  background: #fff;
+}
   @media (max-width: 1100px) {
     .pp-top { grid-template-columns: 1fr 420px; gap: 32px; padding: 20px 24px 32px; }
   }
@@ -43,25 +36,27 @@ const pageStyles = `
 const ProductPage = async ({ params }) => {
   const { slug } = await params;
 
-  const { product } = await api.product.getOne(slug);
-
+  let product;
+  try {
+    ({ product } = await api.product.getOne(slug));
+  } catch {
+    notFound();
+  }
+  if (!product) notFound();
 
   return (
     <>
       <style>{pageStyles}</style>
       <div className="pp-root">
-        {/* Breadcrumb */}
         <p className="pp-breadcrumb">
-          Home / Jewellery / Necklaces / <span>Aakarshan Gold Necklace</span>
+          Home / Jewellery / {product.category} / <span>{product.name}</span>
         </p>
 
-        {/* Main section: image LEFT, info RIGHT */}
         <div className="pp-top">
           <ProductImages images={product.images} />
-          <ProductInfo product={product}/>
+          <ProductInfo product={product} />
         </div>
 
-        {/* Details + Price Breakup tabs below */}
         <ProductDetails product={product} />
       </div>
     </>

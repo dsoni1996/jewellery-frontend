@@ -9,6 +9,8 @@ import TrendingJewellerys from "../components/home/TrendingJewellerys";
 import ManasWorld       from "../components/home/TanishqWorld";
 import NewArrival         from "../components/home/NewArrival";
 import NewsletterBanner   from "../components/home/NewsletterBanner";
+import EditorialBanner from "../components/home/EditorialBanner";
+import PromiseSection  from "../components/home/PromiseSection";
 
 /* ── Section type → component ── */
 const SECTION_MAP = {
@@ -19,6 +21,8 @@ const SECTION_MAP = {
   new_arrivals:   NewArrival,
   trust_world:    ManasWorld,
   newsletter:     NewsletterBanner,
+  editorial: EditorialBanner,
+  promise:   PromiseSection
 };
 
 /* ── Shimmer skeleton ── */

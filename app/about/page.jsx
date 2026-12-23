@@ -2,25 +2,35 @@
 import Link from "next/link";
 import { ArrowRight, Award, Shield, Star, Heart } from "lucide-react";
 
+const STORE_IMG   = "";   // apni dukaan ki photo ka path, jaise "/about/shop.jpg" (public folder mein rakho)
+const FOUNDER_IMG = "";   // Manas Soni ki photo, jaise "/about/founder.jpg"
+
 const milestones = [
-  { year: "2025", title: "Manas Jewellers Founded", desc: "Manas Soni opens the first Manas Jewellers store in Indore, with a vision of bringing honest, pure, and beautifully crafted jewellery to every family." },
-  { year: "2025", title: "BIS Hallmarked from Day One", desc: "Every single piece at Manas Jewellers is BIS hallmarked — a commitment made from the very first day we opened our doors." },
-  { year: "2025", title: "IGI-Certified Diamond Collection", desc: "Launched our curated diamond jewellery line, offering IGI-certified pieces that bring international quality standards to Indore." },
-  { year: "2025", title: "Master Artisan Team", desc: "Built a team of skilled craftspeople trained in both traditional and contemporary jewellery-making techniques." },
+  { year: "2025", title: "Manas Jewellers Founded", desc: "Manas Soni opens Manas Jewellers in Khandwa, with a plan to bring stylish, affordable fashion jewellery to every family." },
+  { year: "2025", title: "Our First Collection",    desc: "We launched with nose pins, earring combos and bracelets, chosen for everyday wear and special occasions." },
+  { year: "2026", title: "Shop Online",             desc: "Our online store opens, so customers across India can order their favourite designs from home." },
 ];
 
 const values = [
-  { icon: Award,  title: "Uncompromising Purity",  desc: "Every piece we craft is BIS hallmarked. Our gold is tested and certified — no exceptions, ever." },
-  { icon: Heart,  title: "Crafted with Love",       desc: "Each piece passes through skilled hands with great care before it reaches you. That is not just craft — it is love." },
-  { icon: Shield, title: "Trust from Day One",      desc: "From our very first day, we have built relationships with families based on complete transparency and honest pricing." },
-  { icon: Star,   title: "Innovation in Tradition", desc: "We honour ancient goldsmithing techniques while embracing modern design — so your jewellery is timeless and contemporary." },
+  { icon: Shield, title: "Honest Description",   desc: "What you see is what we describe. We tell you the material, finish and size clearly, so there are no surprises when your order arrives." },
+  { icon: Star,   title: "Style at Easy Prices", desc: "Fashion jewellery that looks great without a heavy price tag, so you can add something new more often." },
+  { icon: Heart,  title: "Care in Every Order",  desc: "Each piece is checked and packed carefully before it leaves our shop." },
+  { icon: Award,  title: "Trust from Day One",   desc: "Clear prices, simple returns and real support. We want every customer to come back because they trust us." },
 ];
 
 const artisans = [
-  { name: "Manas Soni",     role: "Founder & Master Jeweller", exp: "Passionate Creator", img: "https://picsum.photos/200/200?random=501", spec: "22KT Gold & Diamond Jewellery" },
-  // { name: "Sunita Devi",    role: "Meenakari Artist",           exp: "Expert Artisan",    img: "https://picsum.photos/200/200?random=502", spec: "Rajasthani Enamel Work" },
-  // { name: "Arjun Patel",    role: "Diamond Setter",             exp: "Specialist",        img: "https://picsum.photos/200/200?random=503", spec: "Pavé & Channel Setting" },
+  { name: "Manas Soni", role: "Founder", exp: "Passionate about style and fair prices", img: FOUNDER_IMG, spec: "Fashion Jewellery" },
 ];
+
+/* Photo na ho to gradient dikhao (picsum wali random photos hata di) */
+const Photo = ({ src, alt, className, mono }) =>
+  src ? (
+    <img src={src} alt={alt} className={className} />
+  ) : (
+    <div className={className} style={{ background: "linear-gradient(135deg,#3A2412,#7A5226)", display: "flex", alignItems: "center", justifyContent: "center", color: "#D4AF6A", fontFamily: "'Cormorant Garamond',serif", fontSize: 72, fontWeight: 300 }}>
+      {mono}
+    </div>
+  );
 
 const S = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap');
@@ -112,9 +122,9 @@ export default function AboutPage() {
         {/* Hero */}
         <div className="ab-hero">
           <div className="ab-hero-inner">
-            <span className="ab-hero-tag">Est. 2025 · Indore, India</span>
-            <h1 className="ab-hero-title">A New Chapter in<br /><em>Fine</em> Jewellery<br />Begins in <em>2025</em></h1>
-            <p className="ab-hero-desc">Manas Jewellers was born with one belief — every family deserves jewellery that is pure, beautiful, and made with heart. Our journey has just begun.</p>
+            <span className="ab-hero-tag">Est. 2025 · Khandwa, India</span>
+            <h1 className="ab-hero-title">Fashion Jewellery<br />for <em>Every</em> Look</h1>
+            <p className="ab-hero-desc">Manas Jewellers was started with one simple idea: beautiful jewellery should be easy to love and easy to afford. Our journey has just begun.</p>
           </div>
         </div>
         <div className="ab-gold-line" />
@@ -123,23 +133,23 @@ export default function AboutPage() {
         <div className="ab-section">
           <div className="ab-story-grid">
             <div className="ab-story-img-wrap">
-              <img src="https://picsum.photos/600/750?random=601" alt="Our Store" className="ab-story-img" />
+              <Photo src={STORE_IMG} alt="Manas Jewellers store" className="ab-story-img" mono="M" />
               <div className="ab-story-badge">
-                <p className="ab-story-badge-num">1</p>
-                <p className="ab-story-badge-text">Year of Trust</p>
+                <p className="ab-story-badge-num">2025</p>
+                <p className="ab-story-badge-text">Our Beginning</p>
               </div>
             </div>
             <div>
               <p className="ab-section-tag">Our Story</p>
-              <h2 className="ab-section-title">A Dream <em>Realized</em></h2>
+              <h2 className="ab-section-title">A Small Shop with a <em>Big Dream</em></h2>
               <p className="ab-section-body" style={{ marginBottom: 20 }}>
-                It began with a single vision and an unwavering promise — to create jewellery that outlasts trends, outlives generations, and captures emotion in every gram.
+                It began with a simple idea: stylish jewellery should not be saved only for special days. We wanted every woman to find something she loves, at a price that feels easy.
               </p>
               <p className="ab-section-body" style={{ marginBottom: 20 }}>
-                Manas Soni founded Manas Jewellers in Indore in 2025. His belief is simple: every customer deserves the same quality that royalty demands. That belief drives everything we do.
+                Manas Soni founded Manas Jewellers in Khandwa in 2025. Our collection covers nose pins, earring combos, bracelets and more, for daily wear, parties, festivals and weddings.
               </p>
               <p className="ab-section-body" style={{ marginBottom: 32 }}>
-                Though we are a new name, our commitment to purity, craftsmanship, and honest relationships is absolute. We are not just a jewellery shop — we are memory-makers, right from day one.
+                We are a new name, but we promise honest descriptions, fair prices and real photos. If something is not right, we will make it right.
               </p>
               <Link href="/listing" className="ab-cta-btn" style={{ display: "inline-flex" }}>
                 Explore Our Collection <ArrowRight size={13} />
@@ -151,13 +161,13 @@ export default function AboutPage() {
         {/* Stats */}
         <div className="ab-stats">
           {[
-            { num: "2025", label: "Year Founded" },
-            { num: "100%", label: "BIS Hallmarked" },
-            { num: "IGI", label: "Certified Diamonds" },
-            { num: "∞", label: "Trust & Commitment" },
+            { num: "2025",             label: "Year Founded" },
+            { num: "Khandwa",           label: "Our Home" },
+            { num: "Daily to Wedding", label: "Styles for Every Occasion" },
+            { num: "7 Days",           label: "Easy Returns" },
           ].map((s, i) => (
             <div key={i} className="ab-stat">
-              <p className="ab-stat-num">{s.num}</p>
+              <p className="ab-stat-num" style={s.num.length > 8 ? { fontSize: 26, lineHeight: "42px" } : undefined}>{s.num}</p>
               <p className="ab-stat-label">{s.label}</p>
             </div>
           ))}
@@ -186,7 +196,7 @@ export default function AboutPage() {
             <div>
               <p className="ab-section-tag">Our Journey</p>
               <h2 className="ab-section-title">Milestones That <em>Matter</em></h2>
-              <p className="ab-section-body">Every step of our first year has been about building trust, perfecting craft, and serving the families of Indore with honesty and dedication.</p>
+              <p className="ab-section-body">Every step of our first year has been about building trust, growing our collection and serving customers with honesty and care.</p>
             </div>
             <div className="ab-timeline">
               {milestones.map((m, i) => (
@@ -201,17 +211,17 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Artisans */}
+        {/* Team */}
         <div style={{ background: "#FFFDF9", padding: "72px 0", borderTop: "1px solid #E8DDD0" }}>
           <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 40px" }}>
             <div style={{ textAlign: "center", marginBottom: 8 }}>
-              <p className="ab-section-tag" style={{ justifyContent: "center" }}>The Hands Behind the Gold</p>
+              <p className="ab-section-tag" style={{ justifyContent: "center" }}>The People Behind Manas</p>
               <h2 className="ab-section-title">Meet Our <em>Team</em></h2>
             </div>
-            <div className="ab-artisans-grid">
+            <div className="ab-artisans-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 280px))", justifyContent: "center" }}>
               {artisans.map((a, i) => (
                 <div key={i} className="ab-artisan-card">
-                  <img src={a.img} alt={a.name} className="ab-artisan-img" />
+                  <Photo src={a.img} alt={a.name} className="ab-artisan-img" mono={a.name[0]} />
                   <div className="ab-artisan-body">
                     <p className="ab-artisan-name">{a.name}</p>
                     <p className="ab-artisan-role">{a.role}</p>

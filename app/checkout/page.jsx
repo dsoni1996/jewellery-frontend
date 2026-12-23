@@ -6,6 +6,7 @@ import { ArrowLeft, ShieldCheck, Lock, Loader2 } from "lucide-react";
 import { useCart } from "../../hooks";
 import { useAuth } from "../../context/AuthContext";
 import { orderApi } from "../../lib/api";
+import { paymentApi, authApi } from "../../lib/api";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap');
@@ -64,62 +65,244 @@ const styles = `
 `;
 
 const paymentMethods = [
-  { id:"card",       label:"Credit / Debit Card", icons:"Visa · MC · Amex" },
-  { id:"upi",        label:"UPI Payment",         icons:"GPay · PhonePe · Paytm" },
-  { id:"netbanking", label:"Net Banking",          icons:"All major banks" },
-  { id:"emi",        label:"EMI (No Cost)",        icons:"6 / 9 / 12 months" },
+  { id: "card", label: "Credit / Debit Card", icons: "Visa · MC · Amex" },
+  { id: "upi", label: "UPI Payment", icons: "GPay · PhonePe · Paytm" },
+  { id: "netbanking", label: "Net Banking", icons: "All major banks" },
+  { id: "emi", label: "EMI (No Cost)", icons: "6 / 9 / 12 months" },
 ];
 
-const emptyAddr = { fullName:"", phone:"", line1:"", line2:"", city:"", state:"", pincode:"" };
+const emptyAddr = {
+  fullName: "",
+  phone: "",
+  line1: "",
+  line2: "",
+  city: "",
+  state: "",
+  pincode: "",
+};
 
 export default function CheckoutPage() {
-  const router  = useRouter();
-  const { isLoggedIn, user } = useAuth();
+  const router = useRouter();
+  const { isLoggedIn, user, refreshUser } = useAuth();
   const { cart, totals } = useCart();
-  const [addr, setAddr]   = useState({ ...emptyAddr, ...(user?.addresses?.[0] || {}) });
+  const [addr, setAddr] = useState({
+    ...emptyAddr,
+    ...(user?.addresses?.[0] || {}),
+  });
+  const [selectedAddr, setSelectedAddr] = useState(
+    user?.addresses?.[0] || null,
+  );
+  const [success, setSuccess] = useState("");
   const [payMethod, setPay] = useState("upi");
   const [placing, setPlacing] = useState(false);
-  const [error, setError]   = useState("");
+  const [error, setError] = useState("");
+  const [addrSaving, setAddrSaving] = useState(false);
+  const [showForm, setShowForm] = useState(!user?.addresses?.length);
+  const isSame = (a, b) =>
+    a &&
+    b &&
+    a.line1 === b.line1 &&
+    a.pincode === b.pincode &&
+    a.fullName === b.fullName;
+  const savedAddresses = user?.addresses || [];
 
-  const setA = k => e => setAddr(p => ({ ...p, [k]: e.target.value }));
-  const fmt  = n => "₹ " + (n || 0).toLocaleString("en-IN");
+  const setA = (k) => (e) => {
+    setAddr((p) => ({ ...p, [k]: e.target.value }));
+    setSelectedAddr(null);
+    setSuccess("");
+  };
+  const fmt = (n) => "₹ " + (n || 0).toLocaleString("en-IN");
+
+  // const placeOrder = async () => {
+  //   if (!isLoggedIn) { setError("Please sign in to place an order."); return; }
+
+  //   setError(""); setPlacing(true);
+  //   try {
+  //     const { order } = await orderApi.create({
+  //       shippingAddress: addr,
+  //       payment: { method: payMethod },
+  //     });
+  //     router.push(`/order-confirmation/${order.orderNumber}`);
+  //   } catch (e) {
+  //     setError(e.message || "Failed to place order. Please try again.");
+  //   } finally {
+  //     setPlacing(false);
+  //   }
+  // };
+
+  const SaveAddress = async () => {
+    if (!isLoggedIn) {
+      setError("Please sign in to save the address.");
+      return;
+    }
+    if (
+      !addr.fullName ||
+      !addr.phone ||
+      !addr.line1 ||
+      !addr.city ||
+      !addr.state ||
+      !addr.pincode
+    ) {
+      setError("Please fill in all required delivery address fields.");
+      return;
+    }
+    setError("");
+    setSuccess("");
+    setAddrSaving(true);
+    try {
+      await authApi.addAddress(addr);
+      await refreshUser?.();
+      setSelectedAddr(addr); // ✅ save hote hi address select ho jata hai
+      setShowForm(false);
+      setSuccess("Address saved ✓");
+    } catch (e) {
+      setError(e.message || "Could not save address");
+    } finally {
+      setAddrSaving(false);
+    }
+  };
+
+  const loadRazorpay = () => {
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+
+      document.body.appendChild(script);
+    });
+  };
 
   const placeOrder = async () => {
-    if (!isLoggedIn) { setError("Please sign in to place an order."); return; }
-    if (!addr.fullName || !addr.phone || !addr.line1 || !addr.city || !addr.pincode) {
-      setError("Please fill in all required delivery address fields."); return;
+    if (!isLoggedIn) {
+      setError("Please sign in to place an order.");
+      return;
     }
-    setError(""); setPlacing(true);
+
+    if (!selectedAddr) {
+      setError("Please select or save a delivery address first.");
+      return;
+    }
+
+    setError("");
+    setPlacing(true);
+
     try {
-      const { order } = await orderApi.create({
-        shippingAddress: addr,
-        payment: { method: payMethod },
-      });
-      router.push(`/order-confirmation/${order.orderNumber}`);
-    } catch (e) {
-      setError(e.message || "Failed to place order. Please try again.");
-    } finally {
+      const loaded = await loadRazorpay();
+
+      if (!loaded) {
+        throw new Error("Unable to load Razorpay Checkout.");
+      }
+
+      // Create Razorpay order from backend
+      const { key, razorpayOrder } = await paymentApi.createOrder();
+
+      const options = {
+        key,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        name: "MANAS Jewellery",
+        description: "Jewellery Purchase",
+        order_id: razorpayOrder.id,
+
+        prefill: {
+          name: selectedAddr.fullName,
+          contact: selectedAddr.phone,
+          email: user?.email || "",
+        },
+
+        theme: {
+          color: "#B8862A",
+        },
+
+        handler: async (response) => {
+          try {
+            const result = await paymentApi.verifyPayment({
+              ...response,
+              shippingAddress: selectedAddr,
+            });
+
+            if (!result.success || !result.order?.orderNumber) {
+              throw new Error("Payment verification failed.");
+            }
+
+            router.push(`/order-confirmation/${result.order.orderNumber}`);
+          } catch (err) {
+            setError(
+              err.message ||
+                "Payment verification failed. Please contact support.",
+            );
+            setPlacing(false);
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            setPlacing(false);
+            setError("Payment cancelled. You can try again.");
+          },
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+    } catch (err) {
+      setError(err.message || "Unable to start payment.");
       setPlacing(false);
     }
   };
 
-  if (!isLoggedIn) return (
-    <>
-      <style>{styles}</style>
-      <div className="co-root">
-        <div className="co-inner">
-          <Link href="/cart" className="co-back"><ArrowLeft size={14} /> Back to Cart</Link>
-          <div style={{ textAlign:"center", padding:"80px 20px", background:"#fff", borderRadius:4 }}>
-            <p style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:32, color:"#2C1A0E", marginBottom:8 }}>Sign in to Checkout</p>
-            <p style={{ fontSize:13, color:"#9E8875", marginBottom:24 }}>Please sign in to complete your purchase.</p>
-            <Link href="/" style={{ background:"#2C1A0E", color:"#D4AF6A", padding:"13px 28px", fontSize:11, letterSpacing:2, textTransform:"uppercase", fontFamily:"'Jost',sans-serif", textDecoration:"none" }}>
-              Sign In
+  if (!isLoggedIn)
+    return (
+      <>
+        <style>{styles}</style>
+        <div className="co-root">
+          <div className="co-inner">
+            <Link href="/cart" className="co-back">
+              <ArrowLeft size={14} /> Back to Cart
             </Link>
+            <div
+              style={{
+                textAlign: "center",
+                padding: "80px 20px",
+                background: "#fff",
+                borderRadius: 4,
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: "'Cormorant Garamond',serif",
+                  fontSize: 32,
+                  color: "#2C1A0E",
+                  marginBottom: 8,
+                }}
+              >
+                Sign in to Checkout
+              </p>
+              <p style={{ fontSize: 13, color: "#9E8875", marginBottom: 24 }}>
+                Please sign in to complete your purchase.
+              </p>
+              <Link
+                href="/"
+                style={{
+                  background: "#2C1A0E",
+                  color: "#D4AF6A",
+                  padding: "13px 28px",
+                  fontSize: 11,
+                  letterSpacing: 2,
+                  textTransform: "uppercase",
+                  fontFamily: "'Jost',sans-serif",
+                  textDecoration: "none",
+                }}
+              >
+                Sign In
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </>
-  );
+      </>
+    );
 
   const items = cart?.items || [];
 
@@ -128,12 +311,16 @@ export default function CheckoutPage() {
       <style>{styles}</style>
       <div className="co-root">
         <div className="co-inner">
-          <Link href="/cart" className="co-back"><ArrowLeft size={14} /> Back to Cart</Link>
-          <h1 className="co-heading">Secure <em>Checkout</em></h1>
+          <Link href="/cart" className="co-back">
+            <ArrowLeft size={14} /> Back to Cart
+          </Link>
+          <h1 className="co-heading">
+            Secure <em>Checkout</em>
+          </h1>
           <div className="co-gold-line" />
 
           <div className="co-steps">
-            {["Delivery Address","Payment","Confirmation"].map((s, i) => (
+            {["Delivery Address", "Payment", "Confirmation"].map((s, i) => (
               <>
                 <div key={i} className={`co-step${i === 0 ? " active" : ""}`}>
                   <div className="co-step-num">{i + 1}</div>
@@ -150,67 +337,221 @@ export default function CheckoutPage() {
 
               {/* Address */}
               <div className="co-section">
-                <h2 className="co-section-title">Delivery Address <span>STEP 1</span></h2>
-                <div className="co-row">
-                  <div className="co-field"><label className="co-label">Full Name *</label>
-                    <input className="co-input" placeholder="Aarav Sharma" value={addr.fullName} onChange={setA("fullName")} /></div>
-                  <div className="co-field"><label className="co-label">Phone *</label>
-                    <input className="co-input" placeholder="+91 98765 43210" value={addr.phone} onChange={setA("phone")} /></div>
-                </div>
-                <div className="co-row full">
-                  <div className="co-field"><label className="co-label">Address Line 1 *</label>
-                    <input className="co-input" placeholder="House / Flat no., Street" value={addr.line1} onChange={setA("line1")} /></div>
-                </div>
-                <div className="co-row full">
-                  <div className="co-field"><label className="co-label">Address Line 2</label>
-                    <input className="co-input" placeholder="Area, Landmark (optional)" value={addr.line2} onChange={setA("line2")} /></div>
-                </div>
-                <div className="co-row three">
-                  <div className="co-field"><label className="co-label">City *</label>
-                    <input className="co-input" placeholder="Mumbai" value={addr.city} onChange={setA("city")} /></div>
-                  <div className="co-field"><label className="co-label">State *</label>
-                    <select className="co-select" value={addr.state} onChange={setA("state")}>
-                      <option value="">Select state</option>
-                      {["Maharashtra","Gujarat","Delhi","Karnataka","Tamil Nadu","Madhya Pradesh","Rajasthan","West Bengal","Telangana","Kerala"].map(s =>
-                        <option key={s}>{s}</option>)}
-                    </select></div>
-                  <div className="co-field"><label className="co-label">PIN Code *</label>
-                    <input className="co-input" placeholder="400001" value={addr.pincode} onChange={setA("pincode")} /></div>
-                </div>
+                <h2 className="co-section-title">
+                  Delivery Address <span>STEP 1</span>
+                </h2>
+
+                {success && (
+                  <div
+                    style={{
+                      background: "#E8F5E9",
+                      color: "#2e7d32",
+                      padding: "12px 16px",
+                      borderRadius: 2,
+                      fontSize: 13,
+                      marginBottom: 16,
+                    }}
+                  >
+                    {success}
+                  </div>
+                )}
+
+                {/* Saved addresses */}
+                {savedAddresses.length > 0 && (
+                  <div className="co-pay-opts" style={{ marginBottom: 16 }}>
+                    {savedAddresses.map((a, i) => (
+                      <div
+                        key={a._id || i}
+                        className={`co-pay-opt${isSame(a, selectedAddr) ? " selected" : ""}`}
+                        onClick={() => {
+                          setSelectedAddr(a);
+                          setAddr({ ...emptyAddr, ...a });
+                          setShowForm(false);
+                          setError("");
+                        }}
+                      >
+                        <div style={{ flex: 1 }}>
+                          <p className="co-pay-opt-label">
+                            {a.fullName} · {a.phone}
+                          </p>
+                          <p
+                            style={{
+                              fontSize: 12,
+                              color: "#9E8875",
+                              marginTop: 4,
+                            }}
+                          >
+                            {a.line1}
+                            {a.line2 ? `, ${a.line2}` : ""}, {a.city}, {a.state}{" "}
+                            - {a.pincode}
+                          </p>
+                        </div>
+                        {isSame(a, selectedAddr) && (
+                          <ShieldCheck size={18} color="#B8862A" />
+                        )}
+                      </div>
+                    ))}
+                    {!showForm && (
+                      <button
+                        type="button"
+                        className="co-place-btn"
+                        style={{
+                          background: "transparent",
+                          color: "#B8862A",
+                          border: "1px dashed #B8862A",
+                          marginTop: 0,
+                        }}
+                        onClick={() => {
+                          setAddr(emptyAddr);
+                          setSelectedAddr(null);
+                          setShowForm(true);
+                        }}
+                      >
+                        + Add New Address
+                      </button>
+                    )}
+                  </div>
+                )}
+                {showForm && (
+                  <>
+                    {" "}
+                    <div className="co-row">
+                      <div className="co-field">
+                        <label className="co-label">Full Name *</label>
+                        <input
+                          className="co-input"
+                          placeholder="Aarav Sharma"
+                          value={addr.fullName}
+                          onChange={setA("fullName")}
+                        />
+                      </div>
+                      <div className="co-field">
+                        <label className="co-label">Phone *</label>
+                        <input
+                          className="co-input"
+                          placeholder="+91 98765 43210"
+                          value={addr.phone}
+                          onChange={setA("phone")}
+                        />
+                      </div>
+                    </div>
+                    <div className="co-row full">
+                      <div className="co-field">
+                        <label className="co-label">Address Line 1 *</label>
+                        <input
+                          className="co-input"
+                          placeholder="House / Flat no., Street"
+                          value={addr.line1}
+                          onChange={setA("line1")}
+                        />
+                      </div>
+                    </div>
+                    <div className="co-row full">
+                      <div className="co-field">
+                        <label className="co-label">Address Line 2</label>
+                        <input
+                          className="co-input"
+                          placeholder="Area, Landmark (optional)"
+                          value={addr.line2}
+                          onChange={setA("line2")}
+                        />
+                      </div>
+                    </div>
+                    <div className="co-row three">
+                      <div className="co-field">
+                        <label className="co-label">City *</label>
+                        <input
+                          className="co-input"
+                          placeholder="Mumbai"
+                          value={addr.city}
+                          onChange={setA("city")}
+                        />
+                      </div>
+                      <div className="co-field">
+                        <label className="co-label">State *</label>
+                        <select
+                          className="co-select"
+                          value={addr.state}
+                          onChange={setA("state")}
+                        >
+                          <option value="">Select state</option>
+                          {[
+                            "Maharashtra",
+                            "Gujarat",
+                            "Delhi",
+                            "Karnataka",
+                            "Tamil Nadu",
+                            "Madhya Pradesh",
+                            "Rajasthan",
+                            "West Bengal",
+                            "Telangana",
+                            "Kerala",
+                          ].map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="co-field">
+                        <label className="co-label">PIN Code *</label>
+                        <input
+                          className="co-input"
+                          placeholder="400001"
+                          value={addr.pincode}
+                          onChange={setA("pincode")}
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="co-place-btn"
+                      onClick={SaveAddress}
+                      disabled={addrSaving}
+                      style={{ marginTop: 4 }}
+                    >
+                      {addrSaving ? (
+                        <>
+                          <Loader2
+                            size={13}
+                            style={{ animation: "spin 1s linear infinite" }}
+                          />{" "}
+                          Saving…
+                        </>
+                      ) : (
+                        "Save Address"
+                      )}
+                    </button>
+                  </>
+                )}
               </div>
 
               {/* Payment */}
-              <div className="co-section">
-                <h2 className="co-section-title">Payment Method <span>STEP 2</span></h2>
-                <div className="co-pay-opts">
-                  {paymentMethods.map(pm => (
-                    <div key={pm.id} className={`co-pay-opt${payMethod === pm.id ? " selected" : ""}`}
-                      onClick={() => setPay(pm.id)}>
-                      <input type="radio" readOnly checked={payMethod === pm.id} style={{ accentColor:"#B8862A" }} />
-                      <span className="co-pay-opt-label">{pm.label}</span>
-                      <span className="co-pay-opt-icons">{pm.icons}</span>
-                    </div>
-                  ))}
+              {/* <div className="co-section">
+                <h2 className="co-section-title">
+                  Secure Payment <span>STEP 2</span>
+                </h2>
+
+                <div className="co-pay-opt selected">
+                  <ShieldCheck size={20} color="#B8862A" />
+                  <span className="co-pay-opt-label">
+                    Pay securely with Razorpay
+                  </span>
+                  <span className="co-pay-opt-icons">
+                    UPI · Cards · Net Banking
+                  </span>
                 </div>
-                {payMethod === "card" && (
-                  <div className="co-card-fields">
-                    <div className="co-row full"><div className="co-field"><label className="co-label">Card Number</label>
-                      <input className="co-input" placeholder="1234 5678 9012 3456" /></div></div>
-                    <div className="co-row">
-                      <div className="co-field"><label className="co-label">Expiry</label>
-                        <input className="co-input" placeholder="MM / YY" /></div>
-                      <div className="co-field"><label className="co-label">CVV</label>
-                        <input className="co-input" placeholder="•••" /></div>
-                    </div>
-                  </div>
-                )}
-                {payMethod === "upi" && (
-                  <div className="co-card-fields">
-                    <div className="co-row full"><div className="co-field"><label className="co-label">UPI ID</label>
-                      <input className="co-input" placeholder="yourname@upi" /></div></div>
-                  </div>
-                )}
-              </div>
+
+                <p
+                  style={{
+                    fontSize: 12,
+                    color: "#9E8875",
+                    marginTop: 14,
+                    lineHeight: 1.7,
+                  }}
+                >
+                  You will be redirected to Razorpay's secure payment window to
+                  complete your payment.
+                </p>
+              </div> */}
             </div>
 
             {/* Summary */}
@@ -218,27 +559,89 @@ export default function CheckoutPage() {
               <h2 className="co-summary-title">Order Summary</h2>
               {items.map((item, i) => (
                 <div key={i} className="co-summary-item">
-                  <img src={item.product?.thumbnail || "https://picsum.photos/120/120?random=1"} className="co-summary-img" alt="" />
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <p className="co-summary-item-name">{item.product?.name || item.name}</p>
-                    <p className="co-summary-item-meta">Qty: {item.qty}{item.size ? ` · Size ${item.size}` : ""}</p>
+                  <img
+                    src={
+                      item.product?.thumbnail ||
+                      "https://picsum.photos/120/120?random=1"
+                    }
+                    className="co-summary-img"
+                    alt=""
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p className="co-summary-item-name">
+                      {item.product?.name || item.name}
+                    </p>
+                    <p className="co-summary-item-meta">
+                      Qty: {item.qty}
+                      {item.size ? ` · Size ${item.size}` : ""}
+                    </p>
                   </div>
                   <span className="co-summary-item-price">
-                    {fmt((item.priceAtAdd || item.product?.price?.current || 0) * item.qty)}
+                    {fmt(
+                      (item.priceAtAdd || item.product?.price?.current || 0) *
+                        item.qty,
+                    )}
                   </span>
                 </div>
               ))}
               <div className="co-summary-rows">
-                <div className="co-summary-row"><span>Subtotal</span><span>{fmt(totals?.subtotal)}</span></div>
-                {(totals?.discount > 0) && <div className="co-summary-row" style={{ color:"#2e7d32" }}><span>Discount</span><span>−{fmt(totals.discount)}</span></div>}
-                <div className="co-summary-row"><span>GST (3%)</span><span>{fmt(totals?.gst)}</span></div>
-                <div className="co-summary-row"><span>Shipping</span><span style={{ color:"#2e7d32" }}>Free</span></div>
-                <div className="co-summary-row total"><span>Total</span><span className="val">{fmt(totals?.total)}</span></div>
+                <div className="co-summary-row">
+                  <span>Subtotal</span>
+                  <span>{fmt(totals?.subtotal)}</span>
+                </div>
+                {totals?.discount > 0 && (
+                  <div className="co-summary-row" style={{ color: "#2e7d32" }}>
+                    <span>Discount</span>
+                    <span>−{fmt(totals.discount)}</span>
+                  </div>
+                )}
+                <div className="co-summary-row">
+                  <span>GST (3%)</span>
+                  <span>{fmt(totals?.gst)}</span>
+                </div>
+                <div className="co-summary-row">
+                  <span>Shipping</span>
+                  <span style={{ color: "#2e7d32" }}>Free</span>
+                </div>
+                <div className="co-summary-row total">
+                  <span>Total</span>
+                  <span className="val">{fmt(totals?.total)}</span>
+                </div>
               </div>
-              <button className="co-place-btn" onClick={placeOrder} disabled={placing || items.length === 0}>
-                {placing ? <><Loader2 size={13} style={{ animation:"spin 1s linear infinite" }} /> Placing Order…</> : <><Lock size={13} /> Place Order</>}
+              <button
+                className="co-place-btn"
+                onClick={placeOrder}
+                disabled={placing || items.length === 0 || !selectedAddr}
+              >
+                {placing ? (
+                  <>
+                    <Loader2
+                      size={13}
+                      style={{ animation: "spin 1s linear infinite" }}
+                    />{" "}
+                    Placing Order…
+                  </>
+                ) : (
+                  <>
+                    <Lock size={13} /> Place Order
+                  </>
+                )}
               </button>
-              <div className="co-secure"><ShieldCheck size={13} /> 100% Secure &amp; Encrypted</div>
+              {!selectedAddr && (
+                <p
+                  style={{
+                    fontSize: 11,
+                    color: "#993C1D",
+                    textAlign: "center",
+                    marginTop: 10,
+                  }}
+                >
+                  Please select or save a delivery address to continue.
+                </p>
+              )}
+              <div className="co-secure">
+                <ShieldCheck size={13} /> 100% Secure &amp; Encrypted
+              </div>
             </div>
           </div>
         </div>

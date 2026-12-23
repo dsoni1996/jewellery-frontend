@@ -18,45 +18,115 @@ const FALLBACK_NAV = {
     text: "FREE SHIPPING ON ORDERS ABOVE ₹50,000 · BIS HALLMARKED JEWELLERY · VISIT OUR STORES",
   },
   navItems: [
-    { _id: "1", name: "Brand",        href: "/about",                   visible: true, hasMegaMenu: false },
-    { _id: "2", name: "Masterpieces", href: "/listing?sort=rating",     visible: true, hasMegaMenu: false },
-    { _id: "3", name: "Jewellery",    href: "/listing",                 visible: true, hasMegaMenu: true  },
-    { _id: "4", name: "Weddings",     href: "/wedding",                 visible: true, hasMegaMenu: false },
-    { _id: "5", name: "Occasions",    href: "/listing?occasion=Festive",visible: true, hasMegaMenu: false },
-    { _id: "6", name: "Gold Rate",    href: "/gold-rate",               visible: true, hasMegaMenu: false },
-    { _id: "7", name: "Store",        href: "/contact",                 visible: true, hasMegaMenu: false },
+    {
+      _id: "1",
+      name: "Brand",
+      href: "/about",
+      visible: true,
+      hasMegaMenu: false,
+    },
+    {
+      _id: "2",
+      name: "Masterpieces",
+      href: "/listing?sort=rating",
+      visible: true,
+      hasMegaMenu: false,
+    },
+    {
+      _id: "3",
+      name: "Jewellery",
+      href: "/listing",
+      visible: true,
+      hasMegaMenu: true,
+    },
+    {
+      _id: "4",
+      name: "Weddings",
+      href: "/wedding",
+      visible: true,
+      hasMegaMenu: false,
+    },
+    {
+      _id: "5",
+      name: "Occasions",
+      href: "/listing?occasion=Festive",
+      visible: true,
+      hasMegaMenu: false,
+    },
+    {
+      _id: "6",
+      name: "Gold Rate",
+      href: "/gold-rate",
+      visible: true,
+      hasMegaMenu: false,
+    },
+    {
+      _id: "7",
+      name: "Store",
+      href: "/contact",
+      visible: true,
+      hasMegaMenu: false,
+    },
   ],
   megaCols: [
     {
-      _id: "c1", title: "By Category", highlightLast: false,
+      _id: "c1",
+      title: "By Category",
+      highlightLast: false,
       items: [
-        { label: "Earrings",     href: "/listing?category=Earring",     visible: true },
-        { label: "Rings",        href: "/listing?category=Ring",        visible: true },
-        { label: "Necklaces",    href: "/listing?category=Necklace",    visible: true },
-        { label: "Bangles",      href: "/listing?category=Bangle",      visible: true },
-        { label: "Mangalsutras", href: "/listing?category=Mangalsutra", visible: true },
+        { label: "Earrings", href: "/listing?category=Earring", visible: true },
+        { label: "Rings", href: "/listing?category=Ring", visible: true },
+        {
+          label: "Necklaces",
+          href: "/listing?category=Necklace",
+          visible: true,
+        },
+        { label: "Bangles", href: "/listing?category=Bangle", visible: true },
+        {
+          label: "Mangalsutras",
+          href: "/listing?category=Mangalsutra",
+          visible: true,
+        },
       ],
     },
     {
-      _id: "c2", title: "", highlightLast: true,
+      _id: "c2",
+      title: "",
+      highlightLast: true,
       items: [
-        { label: "Pendants",      href: "/listing?category=Pendant",  visible: true },
-        { label: "Bracelets",     href: "/listing?category=Bracelet", visible: true },
-        { label: "Chains",        href: "/listing?category=Chain",    visible: true },
-        { label: "Coins",         href: "/listing?category=Other",    visible: true },
-        { label: "All Jewellery", href: "/listing",                   visible: true },
+        { label: "Pendants", href: "/listing?category=Pendant", visible: true },
+        {
+          label: "Bracelets",
+          href: "/listing?category=Bracelet",
+          visible: true,
+        },
+        { label: "Chains", href: "/listing?category=Chain", visible: true },
+        { label: "Coins", href: "/listing?category=Other", visible: true },
+        { label: "All Jewellery", href: "/listing", visible: true },
       ],
     },
     {
-      _id: "c3", title: "By Metal", highlightLast: false,
+      _id: "c3",
+      title: "By Metal",
+      highlightLast: false,
       items: [
-        { label: "Gold Jewellery",    href: "/listing?metal=Gold",  visible: true },
-        { label: "Diamond Jewellery", href: "/listing?purity=18KT", visible: true },
-        { label: "Polki Jewellery",   href: "/listing?style=Polki", visible: true },
+        { label: "Gold Jewellery", href: "/listing?metal=Gold", visible: true },
+        {
+          label: "Diamond Jewellery",
+          href: "/listing?purity=18KT",
+          visible: true,
+        },
+        {
+          label: "Polki Jewellery",
+          href: "/listing?style=Polki",
+          visible: true,
+        },
       ],
     },
     {
-      _id: "c4", title: "By Karatage", highlightLast: false,
+      _id: "c4",
+      title: "By Karatage",
+      highlightLast: false,
       items: [
         { label: "14KT", href: "/listing?purity=14KT", visible: true },
         { label: "18KT", href: "/listing?purity=18KT", visible: true },
@@ -66,10 +136,29 @@ const FALLBACK_NAV = {
     },
   ],
   megaImgs: [
-    { _id: "i1", src: "https://www.tanishq.co.in/dw/image/v2/BKCK_PRD/on/demandware.static/-/Library-Sites-TanishqSharedLibrary/default/dw2562a9fe/homepage/shopByCategory/rings-cat.jpg",    alt: "Rings",    href: "/listing?category=Ring",   visible: true },
-    { _id: "i2", src: "https://www.tanishq.co.in/dw/image/v2/BKCK_PRD/on/demandware.static/-/Library-Sites-TanishqSharedLibrary/default/dw18de0cb1/homepage/shopByCategory/earrings-cat.jpg", alt: "Earrings", href: "/listing?category=Earring", visible: true },
+    {
+      _id: "i1",
+      src: "https://www.tanishq.co.in/dw/image/v2/BKCK_PRD/on/demandware.static/-/Library-Sites-TanishqSharedLibrary/default/dw2562a9fe/homepage/shopByCategory/rings-cat.jpg",
+      alt: "Rings",
+      href: "/listing?category=Ring",
+      visible: true,
+    },
+    {
+      _id: "i2",
+      src: "https://www.tanishq.co.in/dw/image/v2/BKCK_PRD/on/demandware.static/-/Library-Sites-TanishqSharedLibrary/default/dw18de0cb1/homepage/shopByCategory/earrings-cat.jpg",
+      alt: "Earrings",
+      href: "/listing?category=Earring",
+      visible: true,
+    },
   ],
-  searchHints: ["Gold Rings", "Diamond Necklace", "Bangles", "Mangalsutra", "Earrings", "Bridal Sets"],
+  searchHints: [
+    "Gold Rings",
+    "Diamond Necklace",
+    "Bangles",
+    "Mangalsutra",
+    "Earrings",
+    "Bridal Sets",
+  ],
 };
 
 /* ══════════════════════════════
@@ -129,6 +218,46 @@ const S = `
   .nb-hint { border:1px solid #E8DDD0; color:#7A6656; padding:5px 14px; font-size:11px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; border-radius:2px; font-family:'Jost',sans-serif; background:none; transition:all .2s; }
   .nb-hint:hover { border-color:#B8862A; color:#B8862A; }
 
+  /* User Profile */
+.nb-profile {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #2C1A0E;
+  color: #D4AF6A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  overflow: hidden;
+  border: 1px solid #B8862A;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nb-profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nb-profile:hover {
+  box-shadow: 0 0 0 3px rgba(184,134,42,0.15);
+}
+
+.nb-profile-name {
+  font-size: 11px;
+  color: #3D2B1A;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
   /* Icons */
   .nb-icons { display:flex; gap:14px; align-items:center; flex-shrink:0; }
   .nb-icon { background:none; border:none; cursor:pointer; color:#3D2B1A; transition:color .2s; display:flex; position:relative; padding:4px; text-decoration:none; }
@@ -137,35 +266,63 @@ const S = `
   .nb-div { width:1px; height:18px; background:#D4C4B0; }
   .nb-mob-btn { display:none; background:none; border:none; cursor:pointer; color:#3D2B1A; }
   @media(max-width:1100px){ .nb-link{padding:6px 8px;font-size:10.5px;} }
-  @media(max-width:768px){ .nb-inner{padding:0 20px;} .nb-menu,.nb-icons{display:none;} .nb-mob-btn{display:flex;} .nb-search-drop,.nb-search-hints{padding:16px 20px;} .nb-search-input{font-size:22px;} }
+
+    @media(max-width:768px){
+    .nb-inner{padding:0 14px;gap:10px;}
+    .nb-menu{display:none;}
+    .nb-icons{margin-left:auto;gap:4px;}
+    .nb-icon{padding:7px;}
+    .nb-div{display:none;}
+    .nb-profile-name{display:none;}
+    .nb-logo{font-size:21px;letter-spacing:3px;}
+    .nb-mob-btn{display:flex;padding:7px;}
+    .nb-topbar{font-size:9.5px;letter-spacing:1px;padding:6px 10px;}
+    .nb-search-drop,.nb-search-hints{padding:16px 20px;}
+    .nb-search-input{font-size:22px;}
+  }
+  @media(max-width:380px){
+    .nb-logo{font-size:18px;letter-spacing:2px;}
+    .nb-icons{gap:0;}
+  }
 `;
+  // @media(max-width:768px){ .nb-inner{padding:0 20px;} .nb-menu,.nb-icons{display:none;} .nb-mob-btn{display:flex;} .nb-search-drop,.nb-search-hints{padding:16px 20px;} .nb-search-input{font-size:22px;} }
 
 /* ═══════════ COMPONENT ═══════════ */
 export default function Navbar() {
-  const [isOpen,     setIsOpen]     = useState(false);
-  const [openModel,  setOpenModel]  = useState(false);
-  const [scrolled,   setScrolled]   = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [openModel, setOpenModel] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
-  const [query,      setQuery]      = useState("");
-  const [navData,    setNavData]    = useState(FALLBACK_NAV);
+  const [query, setQuery] = useState("");
+  const [navData, setNavData] = useState(FALLBACK_NAV);
   const searchInputRef = useRef(null);
-  const router   = useRouter();
+  const router = useRouter();
   const pathname = usePathname();
-  const { cartCount, isLoggedIn } = useAuth();
+  const { cartCount, isLoggedIn, user } = useAuth();
+
+
+  console.log(user, "user in navbar");
 
   /* ── Fetch nav config from backend ── */
   useEffect(() => {
-    navApi.get()
+    navApi
+      .get()
       .then(({ nav }) => {
         if (nav) setNavData(nav);
       })
-      .catch(() => { /* keep fallback silently */ });
+      .catch(() => {
+        /* keep fallback silently */
+      });
   }, []);
 
   /* ── Update --navbar-bottom CSS var ── */
   const updateVar = () => {
     const el = document.querySelector(".nb-root");
-    if (el) document.documentElement.style.setProperty("--navbar-bottom", `${el.getBoundingClientRect().bottom}px`);
+    if (el)
+      document.documentElement.style.setProperty(
+        "--navbar-bottom",
+        `${el.getBoundingClientRect().bottom}px`,
+      );
   };
   useEffect(() => {
     updateVar();
@@ -173,7 +330,10 @@ export default function Navbar() {
     return () => window.removeEventListener("resize", updateVar);
   }, []);
   useEffect(() => {
-    const h = () => { setScrolled(window.scrollY > 20); updateVar(); };
+    const h = () => {
+      setScrolled(window.scrollY > 20);
+      updateVar();
+    };
     window.addEventListener("scroll", h, { passive: true });
     return () => window.removeEventListener("scroll", h);
   }, []);
@@ -185,7 +345,9 @@ export default function Navbar() {
 
   /* ── Escape closes search ── */
   useEffect(() => {
-    const h = (e) => { if (e.key === "Escape") setShowSearch(false); };
+    const h = (e) => {
+      if (e.key === "Escape") setShowSearch(false);
+    };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, []);
@@ -199,29 +361,38 @@ export default function Navbar() {
     router.push(`/search?q=${encodeURIComponent(q)}`);
   };
 
- const isActive = (href) => {
-  if (!href) return false;
+  const getInitials = (name = "") => {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join("");
+  };
 
-  const [base, queryString] = href.split("?");
+  const isActive = (href) => {
+    if (!href) return false;
 
-  if (pathname !== base) return false;
+    const [base, queryString] = href.split("?");
 
-  const currentParams = new URLSearchParams(
-    typeof window !== "undefined" ? window.location.search : ""
-  );
+    if (pathname !== base) return false;
 
-  if (!queryString) {
-    return [...currentParams.keys()].length === 0;
-  }
+    const currentParams = new URLSearchParams(
+      typeof window !== "undefined" ? window.location.search : "",
+    );
 
-  const hrefParams = new URLSearchParams(queryString);
+    if (!queryString) {
+      return [...currentParams.keys()].length === 0;
+    }
 
-  for (const [key, val] of hrefParams.entries()) {
-    if (currentParams.get(key) !== val) return false;
-  }
+    const hrefParams = new URLSearchParams(queryString);
 
-  return true;
-};
+    for (const [key, val] of hrefParams.entries()) {
+      if (currentParams.get(key) !== val) return false;
+    }
+
+    return true;
+  };
 
   /* ── Destructure live data ── */
   // const { topbar, navItems = [], megaCols = [], megaImgs = [], searchHints = [] } = navData;
@@ -241,6 +412,9 @@ export default function Navbar() {
 
         <div className="nb-inner">
           {/* Logo */}
+               <button className="nb-mob-btn" onClick={() => setIsOpen(true)}>
+            <Menu size={22} />
+          </button>
           <Link href="/" className="nb-logo">
             MAN<span>A</span>S
           </Link>
@@ -341,8 +515,32 @@ export default function Navbar() {
                 }
               }}
               title="My Account"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
             >
-              <User size={17} />
+              {isLoggedIn ? (
+                <>
+                  <div className="nb-profile">
+                    {user?.profileImage || user?.avatar ? (
+                      <img
+                        src={user.profileImage || user.avatar}
+                        alt={user?.name || "Profile"}
+                      />
+                    ) : (
+                      getInitials(`${user?.firstName} ${user?.lastName}`)
+                    )}
+                  </div>
+
+                  <span className="nb-profile-name">
+                    {user?.name || user?.fullName}
+                  </span>
+                </>
+              ) : (
+                <User size={17} />
+              )}
             </button>
             <Link href="/wishlist" className="nb-icon" title="Wishlist">
               <Heart size={17} />
@@ -354,9 +552,9 @@ export default function Navbar() {
           </div>
 
           {/* Mobile hamburger */}
-          <button className="nb-mob-btn" onClick={() => setIsOpen(true)}>
+          {/* <button className="nb-mob-btn" onClick={() => setIsOpen(true)}>
             <Menu size={22} />
-          </button>
+          </button> */}
         </div>
       </div>
 

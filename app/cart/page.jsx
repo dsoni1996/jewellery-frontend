@@ -246,7 +246,6 @@ export default function CartPage() {
                 </Link>
                 <div className="cart-trust">
                   <span className="cart-trust-item">🔒 Secure</span>
-                  <span className="cart-trust-item">✦ BIS Certified</span>
                   <span className="cart-trust-item">🔄 Easy Returns</span>
                 </div>
               </div>
