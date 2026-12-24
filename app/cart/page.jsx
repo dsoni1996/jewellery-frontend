@@ -177,7 +177,7 @@ export default function CartPage() {
                         <p className="cart-item-tag">{p?.metal?.purity} {p?.category}</p>
                         <p className="cart-item-name">{p?.name}</p>
                         <p className="cart-item-meta">
-                          {p?.metal?.type} · {p?.metal?.weight}g
+                          {/* {p?.metal?.type} · {p?.metal?.weight}g */}
                           {item.size ? ` · Size ${item.size}` : ""}
                         </p>
                         <p className="cart-item-price">

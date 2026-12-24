@@ -265,7 +265,7 @@ const dynamicNavItems = navData?.navItems || menuItems;
         {/* Footer */}
         <div className="msb-footer">
           <Gem size={13} style={{ color: "#B8862A" }} />
-          BIS Hallmarked &nbsp;·&nbsp; Since 1985
+           Style · Beauty · Elegance
         </div>
       </div>
     </>

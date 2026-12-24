@@ -79,7 +79,7 @@ const ProductInfo = ({ product }) => {
 
     try {
       // NOTE: size/colour ko cart mein bhejne ke liye useCart + Cart model update chahiye
-      await addItem(product._id, 1, { size, color });
+      await addItem(product._id, 1, size);
       showToast?.("Added to cart");
     } catch (err) {
       console.error(err);

@@ -214,7 +214,7 @@ export default function ContactPage() {
                         className="ct-input"
                         value={form.name}
                         onChange={sf("name")}
-                        placeholder="Aarav Sharma"
+                        placeholder="Your Name"
                         required
                       />
                     </div>
@@ -224,7 +224,7 @@ export default function ContactPage() {
                         className="ct-input"
                         value={form.phone}
                         onChange={sf("phone")}
-                        placeholder="+91 98765 43210"
+                        placeholder="Phone Number"
                         required
                       />
                     </div>

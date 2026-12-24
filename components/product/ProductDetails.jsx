@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { ChevronDown, ShoppingBag } from "lucide-react";
+import { useCart } from "../../hooks";
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Jost:wght@300;400;500&display=swap');
@@ -73,9 +74,14 @@ const Accordion = ({ title, children, defaultOpen = false }) => {
     <div className="pd-accordion">
       <div className="pd-accordion-head" onClick={() => setOpen(!open)}>
         <span className="pd-accordion-title">{title}</span>
-        <ChevronDown size={18} className={`pd-accordion-chevron${open ? " open" : ""}`} />
+        <ChevronDown
+          size={18}
+          className={`pd-accordion-chevron${open ? " open" : ""}`}
+        />
       </div>
-      <div className={`pd-accordion-body${open ? " open" : ""}`}>{children}</div>
+      <div className={`pd-accordion-body${open ? " open" : ""}`}>
+        {children}
+      </div>
     </div>
   );
 };
@@ -87,21 +93,66 @@ const ProductDetails = ({ product }) => {
   const [tab, setTab] = useState("details");
 
   const p = product || {};
-  const current  = p.price?.current || 0;
+  console.log("ProductDetails:", p);
+  const current = p.price?.current || 0;
   const original = p.price?.original || 0;
-  const savings  = original > current ? original - current : 0;
-  const gstPct   = p.tax?.gstPercent;
-  const gst      = has(gstPct) ? Math.round((current * gstPct) / 100) : 0;
+  const savings = original > current ? original - current : 0;
+  const gstPct = p.tax?.gstPercent;
+  const gst = has(gstPct) ? Math.round((current * gstPct) / 100) : 0;
   const grandTotal = current + gst;
 
-  const inStock = p.inventory?.inStock !== false && (p.inventory?.quantity ?? 1) > 0;
+  const inStock =
+    p.inventory?.inStock !== false && (p.inventory?.quantity ?? 1) > 0;
+  const { addItem } = useCart();
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  const needsSize = (p.variants?.sizes?.length || 0) > 1;
+  const needsColor = (p.variants?.colors?.length || 0) > 1;
+
+  const btnLabel = !inStock
+    ? "Out of Stock"
+    : needsSize && needsColor
+      ? "Select Size & Colour"
+      : needsSize
+        ? "Select Size"
+        : needsColor
+          ? "Select Colour"
+          : adding
+            ? "Adding..."
+            : added
+              ? "Added ✓"
+              : "Add to Bag";
+
+  const handleStickyClick = async () => {
+    if (needsSize || needsColor) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (!localStorage.getItem("manas_token")) {
+      alert("Login required");
+      return;
+    }
+    try {
+      setAdding(true);
+      await addItem(p._id, 1);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add to cart");
+    } finally {
+      setAdding(false);
+    }
+  };
 
   /* ── Product details sections (khaali fields apne aap hat jaate hain) ── */
-  const returnsText = p.returnPolicy?.returnable === false
-    ? "Non-returnable"
-    : p.returnPolicy?.returnWindowDays
-      ? `${p.returnPolicy.returnWindowDays} days`
-      : "Easy returns";
+  const returnsText =
+    p.returnPolicy?.returnable === false
+      ? "Non-returnable"
+      : p.returnPolicy?.returnWindowDays
+        ? `${p.returnPolicy.returnWindowDays} days`
+        : "Easy returns";
 
   const sections = [
     {
@@ -130,8 +181,16 @@ const ProductDetails = ({ product }) => {
         { value: p.sku, label: "SKU" },
       ],
     },
-    has(p.careInstructions) && { title: "CARE INSTRUCTIONS", data: [], text: p.careInstructions },
-    has(p.description) && { title: "DESCRIPTION", data: [], text: p.description },
+    has(p.careInstructions) && {
+      title: "CARE INSTRUCTIONS",
+      data: [],
+      text: p.careInstructions,
+    },
+    has(p.description) && {
+      title: "DESCRIPTION",
+      data: [],
+      text: p.description,
+    },
   ]
     .filter(Boolean)
     .map((s) => ({ ...s, data: s.data.filter((d) => d && has(d.value)) }))
@@ -162,14 +221,22 @@ const ProductDetails = ({ product }) => {
 
         <div className="pd-section-head">
           <span className="pd-section-tag">Complete Information</span>
-          <h2 className="pd-section-title">Product <em>Details</em></h2>
+          <h2 className="pd-section-title">
+            Product <em>Details</em>
+          </h2>
         </div>
 
         <div className="pd-tabs">
-          <button className={`pd-tab${tab === "details" ? " active" : ""}`} onClick={() => setTab("details")}>
+          <button
+            className={`pd-tab${tab === "details" ? " active" : ""}`}
+            onClick={() => setTab("details")}
+          >
             Product Details
           </button>
-          <button className={`pd-tab${tab === "price" ? " active" : ""}`} onClick={() => setTab("price")}>
+          <button
+            className={`pd-tab${tab === "price" ? " active" : ""}`}
+            onClick={() => setTab("price")}
+          >
             Price Breakup
           </button>
         </div>
@@ -178,7 +245,11 @@ const ProductDetails = ({ product }) => {
           {tab === "details" && (
             <div>
               {sections.map((section, i) => (
-                <Accordion key={section.title} title={section.title} defaultOpen={i === 0}>
+                <Accordion
+                  key={section.title}
+                  title={section.title}
+                  defaultOpen={i === 0}
+                >
                   {section.data.length > 0 && (
                     <div className="pd-detail-grid">
                       {section.data.map((item, j) => (
@@ -189,7 +260,9 @@ const ProductDetails = ({ product }) => {
                       ))}
                     </div>
                   )}
-                  {section.text && <p className="pd-desc-text">{section.text}</p>}
+                  {section.text && (
+                    <p className="pd-desc-text">{section.text}</p>
+                  )}
                 </Accordion>
               ))}
             </div>
@@ -208,8 +281,18 @@ const ProductDetails = ({ product }) => {
                   {priceRows.map((row, i) => (
                     <tr key={i}>
                       <td>
-                        <strong style={{ display: "block", color: "#2C1A0E", fontWeight: 500 }}>{row.name}</strong>
-                        {row.sub && <span className="pd-price-sub">{row.sub}</span>}
+                        <strong
+                          style={{
+                            display: "block",
+                            color: "#2C1A0E",
+                            fontWeight: 500,
+                          }}
+                        >
+                          {row.name}
+                        </strong>
+                        {row.sub && (
+                          <span className="pd-price-sub">{row.sub}</span>
+                        )}
                       </td>
                       <td className={row.green ? "green" : ""}>{row.value}</td>
                     </tr>
@@ -217,7 +300,11 @@ const ProductDetails = ({ product }) => {
                 </tbody>
               </table>
               <div className="pd-price-total">
-                <span className="pd-price-total-label">{has(gstPct) ? "Grand Total (incl. GST)" : "Price (GST extra)"}</span>
+                <span className="pd-price-total-label">
+                  {has(gstPct)
+                    ? "Grand Total (incl. GST)"
+                    : "Price (GST extra)"}
+                </span>
                 <span className="pd-price-total-value">{inr(grandTotal)}</span>
               </div>
             </div>
@@ -230,20 +317,43 @@ const ProductDetails = ({ product }) => {
         <div className="pd-sticky-info">
           <span className="pd-sticky-price">{inr(current)}</span>
           <div className="pd-sticky-meta">
-            {has(p.material) && <span>Material: <strong>{p.material}</strong></span>}
-            {has(p.plating) && <span>Plating: <strong>{p.plating}</strong></span>}
+            {has(p.material) && (
+              <span>
+                Material: <strong>{p.material}</strong>
+              </span>
+            )}
+            {has(p.plating) && (
+              <span>
+                Plating: <strong>{p.plating}</strong>
+              </span>
+            )}
           </div>
           <div className="pd-sticky-meta">
-            {has(p.stoneType) && <span>Stone: <strong>{p.stoneType}</strong></span>}
-            {p.pieces > 1 && <span>Set of: <strong>{p.pieces}</strong></span>}
+            {has(p.stoneType) && (
+              <span>
+                Stone: <strong>{p.stoneType}</strong>
+              </span>
+            )}
+            {p.pieces > 1 && (
+              <span>
+                Set of: <strong>{p.pieces}</strong>
+              </span>
+            )}
           </div>
         </div>
         {/* Size/colour upar ProductInfo mein chunne hain, isliye ye button wahan le jaata hai */}
-        <button
+        {/* <button
           className="pd-sticky-btn"
           disabled={!inStock}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           <ShoppingBag size={14} /> {inStock ? "Choose Options" : "Out of Stock"}
+        </button> */}
+        <button
+          className="pd-sticky-btn"
+          disabled={!inStock || adding}
+          onClick={handleStickyClick}
+        >
+          <ShoppingBag size={14} /> {btnLabel}
         </button>
       </div>
     </>
